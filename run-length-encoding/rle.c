@@ -8,8 +8,6 @@ FILE * f_in;
 FILE * f_out;
 
 void decompress(){
-    f_in = fopen(ifilename, "r");
-    f_out = fopen(ofilename, "w");
     if(!f_in || !f_out){
         fprintf(stderr, "error opening files");
         exit(1);
@@ -34,8 +32,6 @@ void decompress(){
 }
 
 void compress(){
-    f_in = fopen(ifilename, "r");
-    f_out = fopen(ofilename, "w");
     if(!f_in || !f_out){
         fprintf(stderr, "error opening files\n");
         exit(1);
@@ -48,7 +44,9 @@ void compress(){
     while(c != EOF){
         int r = 1;
         int x;
-        while((x = getc(f_in)) == c){
+        // the repetition of a character is only represented in 1Byte,
+        // which means that the maximum number for r in order not to overflow is 255.
+        while((x = getc(f_in)) == c && r < 255){ 
             r++;
         }
         putc(c, f_out); putc(r, f_out);
@@ -57,18 +55,31 @@ void compress(){
 }
 
 int main(int argc, char* argv[]){
-    if(argc == 4){
-        ifilename = argv[2];
-        ofilename = argv[3]; // output is temporarly stdout
+    if(argc > 1 && argc < 5){
+        if(argc > 2){
+            ifilename = argv[2];
+            f_in = fopen(ifilename, "r");
+        } else {
+            ifilename = "stdin";
+            f_in = stdin;
+        }
+        if(argc == 4){
+            ofilename = argv[3];
+            f_out = fopen(ofilename, "w");
+        } else {
+            ofilename = "stdout";
+            f_out = stdout;
+        }
+
         if(!strcmp(argv[1], "compress")){
             // call the compress function then exit.
             compress();
-            return 0;
+            exit(0);
         }
         else if(!strcmp(argv[1], "decompress")){
             // call the decompress function then exit.
             decompress();
-            return 0;
+            exit(0);
         }
     }
     // if the input did not match any program command.
