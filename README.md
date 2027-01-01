@@ -1,2 +1,1 @@
-# File-Huffman-Compression
-JAVA file compression tool.
+Data Compression Tools.
